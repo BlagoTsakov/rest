@@ -1,10 +1,8 @@
 package com.example.rest.model;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.Size;
+import lombok.*;
 
 @Builder
 @Data
@@ -14,6 +12,8 @@ public class UserDTO {
     @NotBlank
     private String username;
 
+    @ToString.Exclude
+    @Size(min = 5, max = 25)
     @NotBlank
     private String password;
 }
