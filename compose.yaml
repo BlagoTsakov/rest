@@ -1,0 +1,6 @@
+services:
+  rest:
+    build: .
+    container_name: rest
+    ports:
+      - "50508:50508"
