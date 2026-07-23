@@ -33,15 +33,15 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public TokenResponseDTO register(UserDTO userDTO) {
         userService.addUser(userDTO);
-        return issueTokens(userDTO.getUsername());
+        return issueTokens(userDTO.username());
     }
 
     @Override
     public TokenResponseDTO login(UserDTO userDTO) {
-        Optional<User> user = userService.findByUsername(userDTO.getUsername());
+        Optional<User> user = userService.findByUsername(userDTO.username());
 
         String storedHash = user.map(User::getPassword).orElse(dummyHash);
-        boolean matches = passwordEncoder.matches(userDTO.getPassword(), storedHash);
+        boolean matches = passwordEncoder.matches(userDTO.password(), storedHash);
 
         if (user.isEmpty() || !matches) {
             throw new InvalidCredentialsException();

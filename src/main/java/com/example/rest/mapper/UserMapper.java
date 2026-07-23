@@ -8,6 +8,6 @@ public final class UserMapper {
     private UserMapper() {}
 
     public static User toUser(PasswordEncoder passwordEncoder, UserDTO userDTO) {
-        return new User(userDTO.getUsername(), passwordEncoder.encode(userDTO.getPassword()));
+        return new User(userDTO.username(), passwordEncoder.encode(userDTO.password()));
     }
 }

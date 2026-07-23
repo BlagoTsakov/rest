@@ -1,19 +1,21 @@
 package com.example.rest.model;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.*;
 
-@Builder
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class UserDTO {
-    @NotBlank
-    private String username;
+public record UserDTO(
+        @NotBlank
+        @Size(min = 3, max = 50)
+        @Pattern(regexp = "^[\\w.-]+$", message = "may only contain letters, digits, '.', '-' and '_'")
+        String username,
 
-    @ToString.Exclude
-    @Size(min = 5, max = 25)
-    @NotBlank
-    private String password;
+        @NotBlank
+        @Size(min = 5, max = 25)
+        String password
+) {
+    @Override
+    public String toString() {
+        return "UserDTO[username=" + username + ", password=***]";
+    }
 }

@@ -1,16 +1,13 @@
 package com.example.rest.model;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Builder
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class RefreshRequestDTO {
-    @NotBlank
-    private String refreshToken;
+public record RefreshRequestDTO(
+        @NotBlank
+        String refreshToken
+) {
+    @Override
+    public String toString() {
+        return "RefreshRequestDTO[refreshToken=***]";
+    }
 }

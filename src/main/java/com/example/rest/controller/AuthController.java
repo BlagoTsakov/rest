@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import static com.example.rest.util.Constants.REST_VERSION;
@@ -19,45 +20,39 @@ import static com.example.rest.util.Constants.REST_VERSION;
 @Slf4j
 @RequiredArgsConstructor
 @RestController
+@RequestMapping("/" + REST_VERSION + "/auth")
 public class AuthController {
-    private static final String AUTH_PATH = "/" + REST_VERSION + "/auth";
-    private static final String REGISTER_PATH = AUTH_PATH + "/register";
-    private static final String LOGIN_PATH = AUTH_PATH + "/login";
-    private static final String REFRESH_PATH = AUTH_PATH + "/refresh";
-    private static final String LOGOUT_PATH = AUTH_PATH + "/logout";
-    private static final String LOGOUT_ALL_PATH = AUTH_PATH + "/logout-all";
-
     private final AuthService authService;
 
-    @PostMapping(REGISTER_PATH)
+    @PostMapping("/register")
     public ResponseEntity<TokenResponseDTO> register(@Valid @RequestBody UserDTO userDTO) {
-        log.info("register: {}", userDTO.getUsername());
+        log.debug("register: {}", userDTO.username());
         TokenResponseDTO tokenResponse = authService.register(userDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(tokenResponse);
     }
 
-    @PostMapping(LOGIN_PATH)
+    @PostMapping("/login")
     public ResponseEntity<TokenResponseDTO> login(@Valid @RequestBody UserDTO userDTO) {
-        log.info("login: {}", userDTO.getUsername());
+        log.debug("login: {}", userDTO.username());
         return ResponseEntity.ok(authService.login(userDTO));
     }
 
-    @PostMapping(REFRESH_PATH)
+    @PostMapping("/refresh")
     public ResponseEntity<TokenResponseDTO> refresh(@Valid @RequestBody RefreshRequestDTO refreshRequestDTO) {
-        log.info("refresh token request");
-        return ResponseEntity.ok(authService.refresh(refreshRequestDTO.getRefreshToken()));
+        log.debug("refresh token request");
+        return ResponseEntity.ok(authService.refresh(refreshRequestDTO.refreshToken()));
     }
 
-    @PostMapping(LOGOUT_PATH)
+    @PostMapping("/logout")
     public ResponseEntity<Void> logout(@Valid @RequestBody RefreshRequestDTO refreshRequestDTO) {
-        log.info("logout request");
-        authService.logout(refreshRequestDTO.getRefreshToken());
+        log.debug("logout request");
+        authService.logout(refreshRequestDTO.refreshToken());
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping(LOGOUT_ALL_PATH)
+    @PostMapping("/logout-all")
     public ResponseEntity<Void> logoutAll(Authentication authentication) {
-        log.info("logout-all: {}", authentication.getName());
+        log.debug("logout-all: {}", authentication.getName());
         authService.logoutAll(authentication.getName());
         return ResponseEntity.noContent().build();
     }
