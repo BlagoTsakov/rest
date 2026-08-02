@@ -4,12 +4,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.example.rest.util.Constants.API_BASE;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -18,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
 class AuthFlowIntegrationTest {
 
     private static final String PASSWORD = "pass123";
@@ -40,7 +43,7 @@ class AuthFlowIntegrationTest {
     }
 
     private String register(String username) throws Exception {
-        return mockMvc.perform(post("/v1/auth/register")
+        return mockMvc.perform(post(API_BASE + "/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials(username)))
                 .andExpect(status().isCreated())
@@ -48,7 +51,7 @@ class AuthFlowIntegrationTest {
     }
 
     private String login(String username) throws Exception {
-        return mockMvc.perform(post("/v1/auth/login")
+        return mockMvc.perform(post(API_BASE + "/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials(username)))
                 .andExpect(status().isOk())
@@ -67,7 +70,7 @@ class AuthFlowIntegrationTest {
     void duplicateRegistrationReturns409() throws Exception {
         register("dup_user");
 
-        String body = mockMvc.perform(post("/v1/auth/register")
+        String body = mockMvc.perform(post(API_BASE + "/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials("dup_user")))
                 .andExpect(status().isConflict())
@@ -78,7 +81,7 @@ class AuthFlowIntegrationTest {
 
     @Test
     void invalidBodyReturns400WithFieldErrors() throws Exception {
-        String body = mockMvc.perform(post("/v1/auth/register")
+        String body = mockMvc.perform(post(API_BASE + "/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"ab\",\"password\":\"abc\"}"))
                 .andExpect(status().isBadRequest())
@@ -93,7 +96,7 @@ class AuthFlowIntegrationTest {
     void loginWithWrongPasswordReturns401() throws Exception {
         register("wrongpw_user");
 
-        mockMvc.perform(post("/v1/auth/login")
+        mockMvc.perform(post(API_BASE + "/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"wrongpw_user\",\"password\":\"not-it-1\"}"))
                 .andExpect(status().isUnauthorized());
@@ -101,7 +104,7 @@ class AuthFlowIntegrationTest {
 
     @Test
     void loginWithUnknownUserReturns401() throws Exception {
-        mockMvc.perform(post("/v1/auth/login")
+        mockMvc.perform(post(API_BASE + "/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials("ghost_user")))
                 .andExpect(status().isUnauthorized());
@@ -109,7 +112,7 @@ class AuthFlowIntegrationTest {
 
     @Test
     void meWithoutTokenReturns401() throws Exception {
-        mockMvc.perform(get("/v1/users/me"))
+        mockMvc.perform(get(API_BASE + "/users/me"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -117,7 +120,7 @@ class AuthFlowIntegrationTest {
     void meWithValidTokenReturnsUsername() throws Exception {
         String access = extract(register("me_user"), "accessToken");
 
-        String body = mockMvc.perform(get("/v1/users/me")
+        String body = mockMvc.perform(get(API_BASE + "/users/me")
                         .header("Authorization", "Bearer " + access))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -129,7 +132,7 @@ class AuthFlowIntegrationTest {
     void tamperedTokenReturns401() throws Exception {
         String access = extract(register("tamper_user"), "accessToken");
 
-        mockMvc.perform(get("/v1/users/me")
+        mockMvc.perform(get(API_BASE + "/users/me")
                         .header("Authorization", "Bearer " + access + "xxx"))
                 .andExpect(status().isUnauthorized());
     }
@@ -139,7 +142,7 @@ class AuthFlowIntegrationTest {
         String registered = register("rotate_user");
         String oldRefresh = extract(registered, "refreshToken");
 
-        String refreshed = mockMvc.perform(post("/v1/auth/refresh")
+        String refreshed = mockMvc.perform(post(API_BASE + "/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(oldRefresh)))
                 .andExpect(status().isOk())
@@ -147,7 +150,7 @@ class AuthFlowIntegrationTest {
 
         assertNotEquals(oldRefresh, extract(refreshed, "refreshToken"));
 
-        mockMvc.perform(get("/v1/users/me")
+        mockMvc.perform(get(API_BASE + "/users/me")
                         .header("Authorization", "Bearer " + extract(refreshed, "accessToken")))
                 .andExpect(status().isOk());
     }
@@ -156,19 +159,19 @@ class AuthFlowIntegrationTest {
     void refreshTokenReuseKillsWholeFamily() throws Exception {
         String oldRefresh = extract(register("reuse_user"), "refreshToken");
 
-        String refreshed = mockMvc.perform(post("/v1/auth/refresh")
+        String refreshed = mockMvc.perform(post(API_BASE + "/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(oldRefresh)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         String newRefresh = extract(refreshed, "refreshToken");
 
-        mockMvc.perform(post("/v1/auth/refresh")
+        mockMvc.perform(post(API_BASE + "/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(oldRefresh)))
                 .andExpect(status().isUnauthorized());
 
-        mockMvc.perform(post("/v1/auth/refresh")
+        mockMvc.perform(post(API_BASE + "/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(newRefresh)))
                 .andExpect(status().isUnauthorized());
@@ -178,17 +181,17 @@ class AuthFlowIntegrationTest {
     void logoutRevokesSessionAndIsIdempotent() throws Exception {
         String refresh = extract(register("logout_user"), "refreshToken");
 
-        mockMvc.perform(post("/v1/auth/logout")
+        mockMvc.perform(post(API_BASE + "/auth/logout")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(refresh)))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(post("/v1/auth/refresh")
+        mockMvc.perform(post(API_BASE + "/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(refresh)))
                 .andExpect(status().isUnauthorized());
 
-        mockMvc.perform(post("/v1/auth/logout")
+        mockMvc.perform(post(API_BASE + "/auth/logout")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(refresh)))
                 .andExpect(status().isNoContent());
@@ -196,7 +199,7 @@ class AuthFlowIntegrationTest {
 
     @Test
     void logoutAllRequiresAuthentication() throws Exception {
-        mockMvc.perform(post("/v1/auth/logout-all"))
+        mockMvc.perform(post(API_BASE + "/auth/logout-all"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -205,21 +208,21 @@ class AuthFlowIntegrationTest {
         String sessionOne = register("all_user");
         String sessionTwo = login("all_user");
 
-        mockMvc.perform(post("/v1/auth/logout-all")
+        mockMvc.perform(post(API_BASE + "/auth/logout-all")
                         .header("Authorization", "Bearer " + extract(sessionOne, "accessToken")))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(post("/v1/auth/refresh")
+        mockMvc.perform(post(API_BASE + "/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(extract(sessionOne, "refreshToken"))))
                 .andExpect(status().isUnauthorized());
 
-        mockMvc.perform(post("/v1/auth/refresh")
+        mockMvc.perform(post(API_BASE + "/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(extract(sessionTwo, "refreshToken"))))
                 .andExpect(status().isUnauthorized());
 
-        mockMvc.perform(get("/v1/users/me")
+        mockMvc.perform(get(API_BASE + "/users/me")
                         .header("Authorization", "Bearer " + extract(sessionTwo, "accessToken")))
                 .andExpect(status().isOk());
     }

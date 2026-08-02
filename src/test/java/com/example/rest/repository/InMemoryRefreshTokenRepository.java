@@ -1,14 +1,15 @@
 package com.example.rest.repository;
 
 import com.example.rest.entity.RefreshToken;
-import org.springframework.stereotype.Repository;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Repository
-public class InMemoryRefreshTokenRepositoryImpl implements RefreshTokenRepository {
+/**
+ * In-memory test fake for unit-testing services without a database.
+ */
+public class InMemoryRefreshTokenRepository implements RefreshTokenRepository {
     private final Map<String, RefreshToken> tokens = new ConcurrentHashMap<>();
 
     @Override

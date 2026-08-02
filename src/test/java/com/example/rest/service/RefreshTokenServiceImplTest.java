@@ -3,7 +3,7 @@ package com.example.rest.service;
 import com.example.rest.configuration.JwtProperties;
 import com.example.rest.entity.RefreshToken;
 import com.example.rest.exception.InvalidRefreshTokenException;
-import com.example.rest.repository.InMemoryRefreshTokenRepositoryImpl;
+import com.example.rest.repository.InMemoryRefreshTokenRepository;
 import com.example.rest.repository.RefreshTokenRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ class RefreshTokenServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        repository = new InMemoryRefreshTokenRepositoryImpl();
+        repository = new InMemoryRefreshTokenRepository();
         JwtProperties properties = new JwtProperties(
                 "0123456789012345678901234567890123456789",
                 Duration.ofMinutes(15),

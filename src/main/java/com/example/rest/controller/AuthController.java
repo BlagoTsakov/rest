@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import static com.example.rest.util.Constants.REST_VERSION;
+import static com.example.rest.util.Constants.API_BASE;
 
 @Slf4j
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/" + REST_VERSION + "/auth")
+@RequestMapping(API_BASE + "/auth")
 public class AuthController {
     private final AuthService authService;
 

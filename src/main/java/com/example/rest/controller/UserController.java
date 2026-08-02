@@ -6,10 +6,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import static com.example.rest.util.Constants.REST_VERSION;
+import static com.example.rest.util.Constants.API_BASE;
 
 @RestController
-@RequestMapping("/" + REST_VERSION + "/users")
+@RequestMapping(API_BASE + "/users")
 public class UserController {
 
     @GetMapping("/me")

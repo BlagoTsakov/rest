@@ -14,12 +14,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import static com.example.rest.util.Constants.REST_VERSION;
+import static com.example.rest.util.Constants.API_BASE;
 
 @Configuration
 public class SecurityConfig {
-    private static final String AUTH_PATHS = "/" + REST_VERSION + "/auth/**";
-    private static final String LOGOUT_ALL_PATH = "/" + REST_VERSION + "/auth/logout-all";
+    private static final String AUTH_PATHS = API_BASE + "/auth/**";
+    private static final String LOGOUT_ALL_PATH = API_BASE + "/auth/logout-all";
 
     @Bean
     public PasswordEncoder passwordEncoder() {
