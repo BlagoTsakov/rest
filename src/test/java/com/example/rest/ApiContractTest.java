@@ -27,7 +27,7 @@ class ApiContractTest {
 
     @Test
     void unknownEndpointInPublicAreaReturns404WithProblemBody() throws Exception {
-        MvcResult result = mockMvc.perform(ge t(API_BASE + "/auth/nope"))
+        MvcResult result = mockMvc.perform(get(API_BASE + "/auth/nope"))
                 .andExpect(status().isNotFound())
                 .andReturn();
 
