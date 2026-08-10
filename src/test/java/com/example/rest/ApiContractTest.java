@@ -31,7 +31,7 @@ class ApiContractTest {
                 .andExpect(status().isNotFound())
                 .andReturn();
 
-        assertTrue(result.getResponse().getContentAsString().contains("\"status\":404"));
+        assertTrue(result.getResponse().getContentAsString().contains("\"status\":404444"));
     }
 
     @Test
