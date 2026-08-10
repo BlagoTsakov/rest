@@ -26,12 +26,18 @@ class ApiContractTest {
     private MockMvc mockMvc;
 
     @Test
-    void unknownEndpointReturns404WithProblemBody() throws Exception {
-        MvcResult result = mockMvc.perform(get(API_BASE + "/nope"))
+    void unknownEndpointInPublicAreaReturns404WithProblemBody() throws Exception {
+        MvcResult result = mockMvc.perform(get(API_BASE + "/auth/nope"))
                 .andExpect(status().isNotFound())
                 .andReturn();
 
         assertTrue(result.getResponse().getContentAsString().contains("\"status\":404"));
+    }
+
+    @Test
+    void unknownEndpointOutsidePublicAreaReturns401NotRevealingItsAbsence() throws Exception {
+        mockMvc.perform(get(API_BASE + "/nope"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
