@@ -18,9 +18,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main',
-                    credentialsId: 'github-pat',
-                    url: 'https://github.com/BlagoTsakov/rest.git'
+                checkout scm
             }
         }
 
