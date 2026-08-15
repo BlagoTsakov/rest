@@ -3,6 +3,7 @@ package com.example.rest.service;
 import com.example.rest.entity.RefreshToken;
 import com.example.rest.entity.User;
 import com.example.rest.exception.InvalidCredentialsException;
+import com.example.rest.exception.TooManyLoginAttemptsException;
 import com.example.rest.model.TokenResponseDTO;
 import com.example.rest.model.UserDTO;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +16,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserService userService;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final RateLimitService rateLimitService;
     private final PasswordEncoder passwordEncoder;
 
     private final String dummyHash;
@@ -22,10 +24,12 @@ public class AuthServiceImpl implements AuthService {
     public AuthServiceImpl(UserService userService,
                            JwtService jwtService,
                            RefreshTokenService refreshTokenService,
+                           RateLimitService rateLimitService,
                            PasswordEncoder passwordEncoder) {
         this.userService = userService;
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
+        this.rateLimitService = rateLimitService;
         this.passwordEncoder = passwordEncoder;
         this.dummyHash = passwordEncoder.encode("dummy-timing-equalizer");
     }
@@ -38,15 +42,23 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public TokenResponseDTO login(UserDTO userDTO) {
-        Optional<User> user = userService.findByUsername(userDTO.username());
+        String username = userDTO.username();
+
+        if (rateLimitService.isBlocked(username)) {
+            throw new TooManyLoginAttemptsException();
+        }
+
+        Optional<User> user = userService.findByUsername(username);
 
         String storedHash = user.map(User::getPassword).orElse(dummyHash);
         boolean matches = passwordEncoder.matches(userDTO.password(), storedHash);
 
         if (user.isEmpty() || !matches) {
+            rateLimitService.recordFailure(username);
             throw new InvalidCredentialsException();
         }
 
+        rateLimitService.reset(username);
         return issueTokens(user.get().getUsername());
     }
 

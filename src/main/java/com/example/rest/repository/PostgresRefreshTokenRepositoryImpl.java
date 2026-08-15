@@ -2,6 +2,7 @@ package com.example.rest.repository;
 
 import com.example.rest.entity.RefreshToken;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,6 +10,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 @Repository
+@ConditionalOnProperty(name = "app.refresh-token-store", havingValue = "postgres")
 @RequiredArgsConstructor
 public class PostgresRefreshTokenRepositoryImpl implements RefreshTokenRepository {
     private final RefreshTokenJpaRepository refreshTokenJpaRepository;
