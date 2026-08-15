@@ -14,5 +14,5 @@ public record RateLimitProperties(
         int maxAttempts,
 
         @NotNull
-        Duration window
+        Duration duration
 ) {}

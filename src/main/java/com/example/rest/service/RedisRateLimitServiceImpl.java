@@ -25,7 +25,7 @@ public class RedisRateLimitServiceImpl implements RateLimitService {
         Long count = redisTemplate.opsForValue().increment(redisKey);
 
         if (count != null && count == 1) {
-            redisTemplate.expire(redisKey, properties.window());
+            redisTemplate.expire(redisKey, properties.duration());
         }
     }
 
