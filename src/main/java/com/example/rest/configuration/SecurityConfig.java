@@ -20,6 +20,9 @@ import static com.example.rest.util.Constants.API_BASE;
 public class SecurityConfig {
     private static final String AUTH_PATHS = API_BASE + "/auth/**";
     private static final String LOGOUT_ALL_PATH = API_BASE + "/auth/logout-all";
+    private static final String[] STATIC_RESOURCES =
+            {"/", "/index.html", "/login.html", "/register.html", "/profile.html",
+             "/js/**", "/css/**", "/favicon.ico"};
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -41,6 +44,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(LOGOUT_ALL_PATH).authenticated()
                         .requestMatchers(AUTH_PATHS).permitAll()
+                        .requestMatchers(STATIC_RESOURCES).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex ->
                         ex.authenticationEntryPoint(restAuthenticationEntryPoint))

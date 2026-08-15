@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="card">
+    <h1>Register</h1>
+    <div id="error" class="error"></div>
+    <form id="register-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" required autofocus
+               minlength="3" maxlength="50">
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required
+               minlength="5" maxlength="25">
+
+        <button type="submit">Create account</button>
+    </form>
+    <p class="hint">Already registered? <a href="login.html">Login</a></p>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    if (isLoggedIn()) {
+        window.location.href = 'profile.html';
+    }
+
+    document.getElementById('register-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorBox = document.getElementById('error');
+        errorBox.style.display = 'none';
+
+        const response = await postJson('/auth/register', {
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+        });
+
+        if (response.ok) {
+            saveTokens(await response.json());
+            window.location.href = 'profile.html';
+        } else {
+            errorBox.textContent = await errorMessage(response);
+            errorBox.style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>

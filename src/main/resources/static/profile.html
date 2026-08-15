@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profile</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="card">
+    <h1>Profile</h1>
+    <p id="username" class="profile-username">Loading…</p>
+    <button id="logout">Logout</button>
+    <button id="logout-all" class="secondary">Logout from all devices</button>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+    async function loadProfile() {
+        const response = await apiFetch('/users/me');
+
+        if (!response.ok) {
+            clearTokens();
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const user = await response.json();
+        document.getElementById('username').textContent =
+            'Hello, ' + user.username;
+    }
+
+    document.getElementById('logout').addEventListener('click', logout);
+
+    document.getElementById('logout-all').addEventListener('click', async () => {
+        await apiFetch('/auth/logout-all', { method: 'POST' });
+        clearTokens();
+        window.location.href = 'login.html';
+    });
+
+    loadProfile();
+</script>
+</body>
+</html>
