@@ -103,6 +103,23 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
+    void repeatedFailedLoginsGetRateLimitedWith429() throws Exception {
+        register("bruteforce_user");
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mockMvc.perform(post(API_BASE + "/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"username\":\"bruteforce_user\",\"password\":\"wrong-" + attempt + "\"}"))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(post(API_BASE + "/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(credentials("bruteforce_user")))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
     void loginWithUnknownUserReturns401() throws Exception {
         mockMvc.perform(post(API_BASE + "/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
